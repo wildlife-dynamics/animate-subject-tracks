@@ -129,6 +129,42 @@
       "title": "Trajectory Segment Filter",
       "description": "Clean the tracks before animating by removing segments that are too long, too short, too slow or too fast to be real movement, such as GPS jumps."
     },
+    "persist_relocs_geoparquet": {
+      "additionalProperties": false,
+      "properties": {
+        "columns": {
+          "default": null,
+          "description": "Dataframe columns to persist, in this order. Leave empty to persist all columns.",
+          "ecoscope:advanced": true,
+          "items": {
+            "type": "string"
+          },
+          "title": "Columns",
+          "type": "array"
+        }
+      },
+      "required": [],
+      "type": "object",
+      "title": "Save relocations to GeoParquet"
+    },
+    "persist_trajs_geoparquet": {
+      "additionalProperties": false,
+      "properties": {
+        "columns": {
+          "default": null,
+          "description": "Dataframe columns to persist, in this order. Leave empty to persist all columns.",
+          "ecoscope:advanced": true,
+          "items": {
+            "type": "string"
+          },
+          "title": "Columns",
+          "type": "array"
+        }
+      },
+      "required": [],
+      "type": "object",
+      "title": "Save trajectories to GeoParquet"
+    },
     "Terrain": {
       "type": "object",
       "description": "Control how the 3D terrain looks and how tracks sit on it.",
@@ -317,6 +353,19 @@
         "create_controls": {
           "additionalProperties": false,
           "properties": {
+            "time_position": {
+              "default": "top-right",
+              "description": "Corner of the map for the clock.",
+              "ecoscope:advanced": true,
+              "enum": [
+                "top-right",
+                "top-left",
+                "bottom-right",
+                "bottom-left"
+              ],
+              "title": "Clock position",
+              "type": "string"
+            },
             "position": {
               "default": "bottom",
               "description": "Where the bar sits on the map.",
@@ -926,7 +975,7 @@
       "type": "object"
     },
     "CinematicCamera": {
-      "description": "Opens on the whole scene, flies in to the action, then follows it with a tilted camera that turns\nslowly.",
+      "description": "A fly-over: one height and tilt for the whole clip, gliding over the subjects while the view turns\nslowly, so the land they cross stays in view. Opens on the whole scene and flies in.",
       "properties": {
         "type_": {
           "const": "cinematic",
@@ -936,13 +985,20 @@
         },
         "subjects": {
           "default": null,
-          "description": "Only frame these subjects (their value in any column, e.g. names). Leave blank for everything that animates.",
+          "description": "Only fly over these subjects (their value in any column, e.g. names). Leave blank for everything that animates.",
           "ecoscope:advanced": true,
           "items": {
             "type": "string"
           },
           "title": "Subjects",
           "type": "array"
+        },
+        "range": {
+          "default": null,
+          "description": "Camera distance from the subjects in metres, kept for the whole clip. Leave blank to fly high enough to see the whole area; lower it to fly closer.",
+          "gt": 0,
+          "title": "Range (m)",
+          "type": "number"
         },
         "tilt": {
           "default": 55.0,
@@ -981,7 +1037,7 @@
         },
         "intro_frac": {
           "default": 0.12,
-          "description": "Share of the clip spent flying in from the whole-scene view. 0 = start on the action.",
+          "description": "Share of the clip spent flying in from the whole-scene view. 0 = start on the fly-over.",
           "maximum": 0.5,
           "minimum": 0,
           "title": "Fly-in",
@@ -996,22 +1052,6 @@
           "title": "Field of view (\u00b0)",
           "type": "number"
         },
-        "lead_room": {
-          "default": 0.1,
-          "description": "Space left ahead of moving subjects, as a share of the view: the camera looks a little ahead, so they sit behind the centre with room to move into. 0 = centred.",
-          "maximum": 0.5,
-          "minimum": 0,
-          "title": "Lead room",
-          "type": "number"
-        },
-        "speed_zoom": {
-          "default": 0.3,
-          "description": "Zoom in (up to a level) while subjects rest or move slowly, and pull back while they travel fast. 0 = off, 1 = strongest.",
-          "maximum": 1,
-          "minimum": 0,
-          "title": "Zoom with the action",
-          "type": "number"
-        },
         "keep_in_view": {
           "default": true,
           "description": "Raise the camera when a ridge would hide what it follows, easing back down after it.",
@@ -1020,38 +1060,21 @@
         },
         "lead_frac": {
           "default": 0.0,
-          "description": "Look ahead by this share of the timeline, so the camera leads.",
+          "description": "Fly ahead of the subjects by this share of the timeline, so the camera leads.",
           "ecoscope:advanced": true,
           "maximum": 0.5,
           "minimum": 0,
           "title": "Lead Frac",
           "type": "number"
         },
-        "follow_window": {
-          "default": 0.1,
-          "description": "Share of the timeline treated as 'recent' when framing.",
-          "ecoscope:advanced": true,
-          "exclusiveMinimum": 0,
-          "maximum": 1,
-          "title": "Follow Window",
-          "type": "number"
-        },
         "follow_smoothing": {
           "default": 0.25,
-          "description": "Share of the gap to the action closed every 1/30 s: low = smooth but laggy, 1 = snaps to it. Independent of fps.",
+          "description": "How closely the camera keeps over the subjects: low = glides over their zigzags and changes of pace (up to four seconds of video either side), 1 = stays right over them.",
           "ecoscope:advanced": true,
           "maximum": 1,
           "minimum": 0,
           "title": "Follow Smoothing",
           "type": "number"
-        },
-        "fit_padding": {
-          "default": 80,
-          "description": "Padding in pixels around the action.",
-          "ecoscope:advanced": true,
-          "minimum": 0,
-          "title": "Fit Padding",
-          "type": "integer"
         }
       },
       "title": "Cinematic fly-through",
@@ -1676,7 +1699,7 @@
       "properties": {
         "clock": {
           "default": true,
-          "description": "The data date and time in a corner, formatted as on the map's playback bar.",
+          "description": "The data date and time in a corner, formatted as on the map's clock.",
           "title": "Clock",
           "type": "boolean"
         },
@@ -1777,6 +1800,7 @@
       ],
       "create_controls": {
         "ui:order": [
+          "time_position",
           "position",
           "show_camera"
         ]
@@ -1801,6 +1825,8 @@
       "time_range",
       "subject_observations",
       "convert_to_trajs",
+      "persist_relocs_geoparquet",
+      "persist_trajs_geoparquet",
       "Terrain",
       "Map Zoom & Extent",
       "Animation",
