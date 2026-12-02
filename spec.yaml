@@ -55,6 +55,16 @@ requirements:
     version: "0.2.2.*"
     channel: https://repo.prefix.dev/ecoscope-workflows-custom/
 
+  # The browser the video export captures frames with, locked and scanned like every other dependency
+  # (ext-custom never downloads one at run time). Its version must match conda-forge playwright's.
+  - name: playwright-chromium-headless-shell
+    version: "==1.65.0"
+    channel: https://repo.prefix.dev/ecoscope-workflows-custom/
+
+  - name: playwright
+    version: "==1.65.0"
+    channel: conda-forge
+
   - name: pydeck
     version: 0.9.2
     channel: conda-forge
@@ -196,6 +206,8 @@ workflow:
     task: relocations_to_trajectory 
     partial: 
       relocations: ${{ workflow.subject_reloc.return }}
+      # Per-subtype filter overrides (platform 2.42) aren't offered here; one filter for all.
+      trajectory_segment_filter_overrides: null
 
   - name: Standardize trajectory column names
     id: rename_traj_cols
@@ -222,6 +234,7 @@ workflow:
       filename_prefix: relocations 
       root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
       sanitize: true
+      columns: null  # all columns
 
   - name: Save trajectories to GeoParquet
     id: persist_trajs_geoparquet
@@ -232,6 +245,7 @@ workflow:
       root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
       filename_prefix: trajectories
       sanitize: true
+      columns: null  # all columns
 
   - title: Terrain
     type: task-group

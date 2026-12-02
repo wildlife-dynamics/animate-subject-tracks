@@ -5,23 +5,29 @@
 
 ```yaml
 # fingerprint:
-artifacts_sha256_basic: 69488c4b89aa501db32d60e526daa5e5ed2a68b3918e23d9fc5438558428e84e
-artifacts_sha256_strict: 802f097e99ed3ed1fa3e0b518a63d4c5931f5d416c6701d34d6c2569de2e6771
+artifacts_sha256_basic: 1c8ed0fde69cabb603d5ed10f0ffd3d6e058962e5981058891c1bb701d0c1b6b
+artifacts_sha256_strict: f81bcb9baed74a67658771ef310006192e825fdca110410cd90489f085814106
 installed_requirements:
 - channel: https://repo.prefix.dev/ecoscope-workflows/
   name: ecoscope-platform
-  version: {version: ==2.42.0}
+  version: {version: ==2.43.0}
 - channel: https://repo.prefix.dev/ecoscope-workflows-custom/
   name: ecoscope-workflows-ext-custom
   version: {version: ==0.2.2}
+- channel: https://repo.prefix.dev/ecoscope-workflows-custom/
+  name: playwright-chromium-headless-shell
+  version: {version: ==1.65.0}
+- channel: conda-forge
+  name: playwright
+  version: {version: ==1.65.0}
 - channel: conda-forge
   name: pydeck
   version: {version: ==0.9.2}
 - channel: conda-forge
   name: opentelemetry-sdk
-  version: {version: ==1.45.2}
-params_sha256: 50a561465298fcfc00c808183cc3ba3617648d093ad1c1e66ea27699b3643348
-spec_sha256: 963e488c8c35037effe024de4431c01264b2e7649f606e8a814444708adf6cfb
+  version: {version: ==1.45.3}
+params_sha256: 85548eaba99575b06fc3d83962f448ef55177069a51687a04f3cddbc9bf7507d
+spec_sha256: b749ff8b9af947fbcc544c3b9d557e01aaf185d97e562b566399e9672113c0ad
 
 ```
 

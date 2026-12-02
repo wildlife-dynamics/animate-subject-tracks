@@ -95,64 +95,11 @@
           "description": "Filter track data by setting limits on track segment length, duration, and speed. Segments outside these bounds are removed, reducing noise and to focus on meaningful movement patterns.",
           "ecoscope:advanced": true,
           "title": " "
-        },
-        "trajectory_segment_filter_overrides": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/TrajectorySegmentFilterOverride"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Use a different segment filter for specific values, e.g. a subject subtype or patrol type. Values without an override use the filter above. Leave empty unless the workflow supports per-type filtering.",
-          "ecoscope:advanced": true,
-          "title": "Filter Overrides"
         }
       },
       "required": [],
       "type": "object",
       "title": "Trajectory Segment Filter"
-    },
-    "persist_relocs_geoparquet": {
-      "additionalProperties": false,
-      "properties": {
-        "columns": {
-          "default": null,
-          "description": "Dataframe columns to persist, in this order. Leave empty to persist all columns.",
-          "ecoscope:advanced": true,
-          "items": {
-            "type": "string"
-          },
-          "title": "Columns",
-          "type": "array"
-        }
-      },
-      "required": [],
-      "type": "object",
-      "title": "Save relocations to GeoParquet"
-    },
-    "persist_trajs_geoparquet": {
-      "additionalProperties": false,
-      "properties": {
-        "columns": {
-          "default": null,
-          "description": "Dataframe columns to persist, in this order. Leave empty to persist all columns.",
-          "ecoscope:advanced": true,
-          "items": {
-            "type": "string"
-          },
-          "title": "Columns",
-          "type": "array"
-        }
-      },
-      "required": [],
-      "type": "object",
-      "title": "Save trajectories to GeoParquet"
     },
     "terrain_exaggeration": {
       "additionalProperties": false,
@@ -580,24 +527,6 @@
         }
       },
       "title": "TrajectorySegmentFilter",
-      "type": "object"
-    },
-    "TrajectorySegmentFilterOverride": {
-      "properties": {
-        "key": {
-          "title": "Value",
-          "type": "string"
-        },
-        "filter": {
-          "$ref": "#/$defs/TrajectorySegmentFilter",
-          "title": "Filter"
-        }
-      },
-      "required": [
-        "key",
-        "filter"
-      ],
-      "title": "TrajectorySegmentFilterOverride",
       "type": "object"
     },
     "AbsoluteAltitude": {
@@ -1699,12 +1628,6 @@
         "timezone"
       ]
     },
-    "convert_to_trajs": {
-      "ui:order": [
-        "trajectory_segment_filter",
-        "trajectory_segment_filter_overrides"
-      ]
-    },
     "terrain_layer": {
       "ui:order": [
         "texture",
@@ -1737,8 +1660,6 @@
       "time_range",
       "subject_observations",
       "convert_to_trajs",
-      "persist_relocs_geoparquet",
-      "persist_trajs_geoparquet",
       "terrain_exaggeration",
       "terrain_sampling",
       "terrain_layer",

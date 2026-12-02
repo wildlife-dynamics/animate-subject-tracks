@@ -245,7 +245,11 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(relocations=subject_reloc, **(params.get("convert_to_trajs") or {}))
+        .partial(
+            relocations=subject_reloc,
+            trajectory_segment_filter_overrides=None,
+            **(params.get("convert_to_trajs") or {}),
+        )
         .call()
     )
 
@@ -299,6 +303,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             filename_prefix="relocations",
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             sanitize=True,
+            columns=None,
             **(params.get("persist_relocs_geoparquet") or {}),
         )
         .call()
@@ -323,6 +328,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             filename_prefix="trajectories",
             sanitize=True,
+            columns=None,
             **(params.get("persist_trajs_geoparquet") or {}),
         )
         .call()
