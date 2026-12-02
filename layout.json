@@ -5,9 +5,9 @@
         "y": 0,
         "widget_id": 0,
         "w": 10,
-        "h": 15,
-        "minW": 5,
-        "minH": 5,
+        "h": 14,
+        "minW": 4,
+        "minH": 8,
         "static": false
     }
 ]
