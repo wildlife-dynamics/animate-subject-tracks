@@ -113,9 +113,15 @@ rjsf-overrides:
       How the camera moves while the tracks play. The interactive map follows this camera, and so does the video
       when Export video is on. Design one in the map's Camera panel, then paste its settings here and re-run.
     # The video camera comes only from the Camera panel's settings (pasted or the downloaded file) for now;
-    # the default is a fixed view of the whole scene.
-    Animation.properties.video_camera.properties.camera_settings.anyOf:
+    # the default is a fixed view of the whole scene. The task's schema lists every camera as a oneOf with a
+    # discriminator; replace both so the form offers only the settings camera. (Adding an anyOf alongside the
+    # oneOf leaves two competing branch lists, which form validators reject.)
+    Animation.properties.video_camera.properties.camera_settings.oneOf:
       - $ref: "#/$defs/CameraFromSettings"
+    Animation.properties.video_camera.properties.camera_settings.discriminator:
+      propertyName: type_
+      mapping:
+        settings: "#/$defs/CameraFromSettings"
     Animation.properties.video_camera.properties.camera_settings.default:
       type_: settings
       settings: '{"type_": "fixed"}'
