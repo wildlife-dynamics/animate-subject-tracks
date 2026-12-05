@@ -52,7 +52,7 @@ requirements:
     channel: https://repo.prefix.dev/ecoscope-workflows/
 
   - name: ecoscope-workflows-ext-custom
-    version: "0.2.2.*"
+    version: "0.2.7.*"
     channel: https://repo.prefix.dev/ecoscope-workflows-custom/
 
   # The browser the video export captures frames with, locked and scanned like every other dependency
@@ -334,6 +334,7 @@ workflow:
     partial:
       column: hex_color
       new_column: rgba_color
+      missing_hex: "#808080"
       df: ${{ workflow.drape_terrain.return }}
 
   - title: Animation

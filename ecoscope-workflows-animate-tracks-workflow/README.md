@@ -5,15 +5,15 @@
 
 ```yaml
 # fingerprint:
-artifacts_sha256_basic: 1c8ed0fde69cabb603d5ed10f0ffd3d6e058962e5981058891c1bb701d0c1b6b
-artifacts_sha256_strict: f81bcb9baed74a67658771ef310006192e825fdca110410cd90489f085814106
+artifacts_sha256_basic: 3a7d27d2851104c3dc238f7d7ae8393c8be709f273c60e38771da714f17ff2ad
+artifacts_sha256_strict: c58df157fc3e80eeb29694de0d59ca2c155ad85504008a04d01fea2ee2770657
 installed_requirements:
 - channel: https://repo.prefix.dev/ecoscope-workflows/
   name: ecoscope-platform
-  version: {version: ==2.43.0}
+  version: {version: ==2.43.2}
 - channel: https://repo.prefix.dev/ecoscope-workflows-custom/
   name: ecoscope-workflows-ext-custom
-  version: {version: ==0.2.2}
+  version: {version: ==0.2.7}
 - channel: https://repo.prefix.dev/ecoscope-workflows-custom/
   name: playwright-chromium-headless-shell
   version: {version: ==1.65.0}
@@ -27,7 +27,7 @@ installed_requirements:
   name: opentelemetry-sdk
   version: {version: ==1.45.3}
 params_sha256: 85548eaba99575b06fc3d83962f448ef55177069a51687a04f3cddbc9bf7507d
-spec_sha256: b749ff8b9af947fbcc544c3b9d557e01aaf185d97e562b566399e9672113c0ad
+spec_sha256: 557f750e8c4087859c8e3ce85921537ba0ad6ed17cee41f73c3827db58f853e2
 
 ```
 
