@@ -21,7 +21,7 @@ version = ">=2.40.0,<3.0.0"
 channel = "https://repo.prefix.dev/ecoscope-workflows/"
 
 [dependencies.ecoscope-workflows-ext-custom]
-version = "0.2.2.*"
+version = "0.2.7.*"
 channel = "https://repo.prefix.dev/ecoscope-workflows-custom/"
 
 [dependencies.playwright-chromium-headless-shell]

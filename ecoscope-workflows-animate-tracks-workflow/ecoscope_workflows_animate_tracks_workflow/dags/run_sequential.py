@@ -514,6 +514,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .partial(
             column="hex_color",
             new_column="rgba_color",
+            missing_hex="#808080",
             df=drape_terrain,
             **(params.get("rgba_hex") or {}),
         )
