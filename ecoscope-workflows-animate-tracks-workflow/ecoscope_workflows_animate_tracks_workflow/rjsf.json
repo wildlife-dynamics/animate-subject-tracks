@@ -457,7 +457,7 @@
                 "scale_bar": true,
                 "title": true,
                 "labels": true,
-                "chart": true
+                "chart": false
               },
               "description": "What the video shows over the map: the date and time, legend, north arrow, scale bar, title and marker labels.",
               "ecoscope:advanced": true,
@@ -1643,7 +1643,7 @@
           "type": "boolean"
         },
         "chart": {
-          "default": true,
+          "default": false,
           "description": "The map's charts, if it has any, in their corners: a raster series' chart and any chart from create_timeline_chart (e.g. distance per day of subject tracks), whether or not they are open on the map.",
           "title": "Chart",
           "type": "boolean"
@@ -1713,7 +1713,12 @@
           "duration",
           "resolution",
           "overlays"
-        ]
+        ],
+        "overlays": {
+          "chart": {
+            "ui:widget": "hidden"
+          }
+        }
       }
     },
     "ui:order": [

@@ -137,6 +137,13 @@ rjsf-overrides:
     Map Zoom & Extent.properties.trips_view_state.properties.pitch.description: Tilt of the map in degrees. 0 looks straight down; higher values tilt the view towards the horizon for a 3D look at the terrain. The video cameras use this tilt too.
     Map Zoom & Extent.properties.trips_view_state.properties.pitch.default: 45
     Map Zoom & Extent.properties.trips_view_state.properties.bearing.description: Rotation of the map in degrees clockwise from north. 0 keeps north at the top, 90 puts east at the top, and negative values rotate counter-clockwise. The video cameras use this rotation too.
+    # This map has no charts, so the video's Chart overlay is pinned off and hidden.
+    Video Export.properties.create_animation.properties.overlays.default.chart: false
+  $defs:
+    VideoOverlays.properties.chart.default: false
+  uiSchema:
+    Video Export.create_animation.overlays.chart:
+      ui:widget: hidden
 
 task-instance-defaults:
   skipif:
