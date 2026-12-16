@@ -9,7 +9,7 @@ channels = [
 ]
 
 [dependencies]
-wt-compiler = "==0.10.1"
+wt-compiler = "==0.13.0"
 graphviz = "*"
 go-yq = "*"
 python = "3.12.*"

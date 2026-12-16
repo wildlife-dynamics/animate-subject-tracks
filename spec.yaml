@@ -48,11 +48,11 @@ metadata:
   preview: resources/preview.gif
 requirements:
   - name: ecoscope-platform
-    version: ">=2.40.0,<3.0.0"
+    version: ">=2.49.0,<3.0.0"
     channel: https://repo.prefix.dev/ecoscope-workflows/
 
   - name: ecoscope-workflows-ext-custom
-    version: "0.2.2.*"
+    version: "0.3.8"
     channel: https://repo.prefix.dev/ecoscope-workflows-custom/
 
   # The browser the video export captures frames with, locked and scanned like every other dependency
@@ -137,6 +137,13 @@ rjsf-overrides:
     Map Zoom & Extent.properties.trips_view_state.properties.pitch.description: Tilt of the map in degrees. 0 looks straight down; higher values tilt the view towards the horizon for a 3D look at the terrain. The video cameras use this tilt too.
     Map Zoom & Extent.properties.trips_view_state.properties.pitch.default: 45
     Map Zoom & Extent.properties.trips_view_state.properties.bearing.description: Rotation of the map in degrees clockwise from north. 0 keeps north at the top, 90 puts east at the top, and negative values rotate counter-clockwise. The video cameras use this rotation too.
+    # This map has no charts, so the video's Chart overlay is pinned off and hidden.
+    Video Export.properties.create_animation.properties.overlays.default.chart: false
+  $defs:
+    VideoOverlays.properties.chart.default: false
+  uiSchema:
+    Video Export.create_animation.overlays.chart:
+      ui:widget: hidden
 
 task-instance-defaults:
   skipif:
@@ -341,6 +348,7 @@ workflow:
       column: hex_color
       new_column: rgba_color
       df: ${{ workflow.drape_terrain.return }}
+      missing_hex: "#808080"
 
   - title: Animation
     type: task-group
