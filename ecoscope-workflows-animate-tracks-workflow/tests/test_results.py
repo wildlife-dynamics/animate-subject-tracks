@@ -92,10 +92,10 @@ def test_otel_traces_success(
                 s for s in otel_traces_success if s.parent_id == root_span.span_id
             )
             assert app_request_span.name == "run-endpoint"
-            assert set(app_request_span.attributes.keys()) == {
-                "workflow_run_id",
-                "invoker_type",
-            }
+            # A subset: newer runners add attributes (e.g. `data_source.*`).
+            assert {"workflow_run_id", "invoker_type"} <= set(
+                app_request_span.attributes
+            )
             cli_parent_span = app_request_span
         case _:
             raise ValueError(f"Unknown api mode in run params: {run_params}")

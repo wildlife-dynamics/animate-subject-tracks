@@ -104,7 +104,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("workflow_details")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -112,6 +111,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("workflow_details") or {}))
         .call()
     )
@@ -121,7 +121,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("er_client_name")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -129,6 +128,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("er_client_name") or {}))
         .call()
     )
@@ -138,7 +138,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("time_range")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -146,6 +145,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(time_format="%d %b %Y %H:%M:%S", **(params.get("time_range") or {}))
         .call()
     )
@@ -155,7 +155,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("groupers")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -163,6 +162,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(groupers=[], **(params.get("groupers") or {}))
         .call()
     )
@@ -172,7 +172,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
         .set_task_instance_id("subject_observations")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -180,6 +179,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             filter="clean",
             client=er_client_name,
@@ -193,12 +193,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del er_client_name
+
     subject_reloc = (
         task(process_relocations)
         .validate()
         .set_task_instance_id("subject_reloc")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -206,6 +207,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             observations=subject_observations,
             relocs_columns=[
@@ -232,12 +234,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del subject_observations
+
     convert_to_trajs = (
         task(relocations_to_trajectory)
         .validate()
         .set_task_instance_id("convert_to_trajs")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -245,6 +248,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             relocations=subject_reloc,
             trajectory_segment_filter_overrides=None,
@@ -258,7 +262,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("rename_traj_cols")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -266,6 +269,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             duplicate_strategy="suffix",
             raise_if_not_found=False,
@@ -284,12 +288,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del convert_to_trajs
+
     persist_relocs_geoparquet = (
         task(persist_df_wrapper)
         .validate()
         .set_task_instance_id("persist_relocs_geoparquet")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -297,6 +302,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=subject_reloc,
             filetypes=["geoparquet"],
@@ -309,12 +315,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del subject_reloc, persist_relocs_geoparquet
+
     persist_trajs_geoparquet = (
         task(persist_df_wrapper)
         .validate()
         .set_task_instance_id("persist_trajs_geoparquet")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -322,6 +329,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=rename_traj_cols,
             filetypes=["geoparquet"],
@@ -334,12 +342,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del persist_trajs_geoparquet
+
     terrain_exaggeration = (
         task(create_elevation_decoder)
         .validate()
         .set_task_instance_id("terrain_exaggeration")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -347,6 +356,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             r_scaler=256,
             g_scaler=1.0,
@@ -362,7 +372,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("terrain_sampling")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -370,6 +379,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             elevation_data="https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png",
             elevation_decoder=terrain_exaggeration,
@@ -384,7 +394,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("terrain_layer")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -392,6 +401,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             min_zoom=0,
             max_zoom=18,
@@ -407,12 +417,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del terrain_exaggeration
+
     ensure_wgs = (
         task(convert_crs)
         .validate()
         .set_task_instance_id("ensure_wgs")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -420,18 +431,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=rename_traj_cols, crs="EPSG:4326", **(params.get("ensure_wgs") or {})
         )
         .call()
     )
 
+    del rename_traj_cols
+
     trajs_trips = (
         task(trajectory_to_trips)
         .validate()
         .set_task_instance_id("trajs_trips")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -439,6 +452,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             minimum_gap_hours=5,
             minimum_piece_fixes=10,
@@ -450,12 +464,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del ensure_wgs
+
     drape_terrain = (
         task(drape_trips_on_terrain)
         .validate()
         .set_task_instance_id("drape_terrain")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -463,6 +478,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             trips_gdf=trajs_trips,
             terrain=terrain_sampling,
@@ -471,12 +487,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del terrain_sampling
+
     zoom_to_envelope = (
         task(envelope_gdf)
         .validate()
         .set_task_instance_id("zoom_to_envelope")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -484,6 +501,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             expansion_factor=1.0,
             gdf=trajs_trips,
@@ -492,12 +510,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del trajs_trips
+
     trips_view_state = (
         task(view_state_from_gdf_pydeck)
         .validate()
         .set_task_instance_id("trips_view_state")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -505,18 +524,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             max_zoom=15, gdf=zoom_to_envelope, **(params.get("trips_view_state") or {})
         )
         .call()
     )
 
+    del zoom_to_envelope
+
     rgba_hex = (
         task(add_rgba_from_hex)
         .validate()
         .set_task_instance_id("rgba_hex")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -524,21 +545,24 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             column="hex_color",
             new_column="rgba_color",
             df=drape_terrain,
+            missing_hex="#808080",
             **(params.get("rgba_hex") or {}),
         )
         .call()
     )
+
+    del drape_terrain
 
     trips_animation = (
         task(create_trips_animation)
         .validate()
         .set_task_instance_id("trips_animation")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -546,6 +570,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             comet_ratio=0.95,
             show_history=True,
@@ -566,7 +591,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("create_controls")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -574,6 +598,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             visible=True,
             show_play=True,
@@ -597,7 +622,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("timeline_animation")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -605,6 +629,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             controls=create_controls,
             fps_limit=60,
@@ -613,12 +638,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del create_controls
+
     video_camera = (
         task(set_video_camera)
         .validate()
         .set_task_instance_id("video_camera")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -626,6 +652,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("video_camera") or {}))
         .call()
     )
@@ -635,7 +662,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("trips_layer")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -643,6 +669,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             geodataframe=rgba_hex,
             data_url=None,
@@ -673,12 +700,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del rgba_hex
+
     animate_trips = (
         task(animate_layer)
         .validate()
         .set_task_instance_id("animate_trips")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -686,6 +714,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             layer=trips_layer,
             animation=trips_animation,
@@ -694,12 +723,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del trips_animation, trips_layer
+
     draw_animation = (
         task(draw_animated_map)
         .validate()
         .set_task_instance_id("draw_animation")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -707,6 +737,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             camera=video_camera,
             fit_view=True,
@@ -724,12 +755,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del terrain_layer, trips_view_state, timeline_animation, animate_trips
+
     map_urls = (
         task(persist_text)
         .validate()
         .set_task_instance_id("map_urls")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -737,6 +769,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             text=draw_animation,
@@ -746,12 +779,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del draw_animation
+
     export_video_toggle = (
         task(maybe_skip_file)
         .validate()
         .set_task_instance_id("export_video_toggle")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -759,6 +793,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(filename=map_urls, **(params.get("export_video_toggle") or {}))
         .call()
     )
@@ -768,13 +803,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("create_animation")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_dependency_skipped,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             html_path=export_video_toggle,
             camera_settings=video_camera,
@@ -803,18 +838,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del video_camera, export_video_toggle
+
     animated_map_widget = (
         task(create_map_widget_single_view)
         .validate()
         .set_task_instance_id("animated_map_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             title="Subject movements",
             data=map_urls,
@@ -828,7 +865,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("map_files")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -836,32 +872,36 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(files=map_urls, **(params.get("map_files") or {}))
         .call()
     )
+
+    del map_urls
 
     video_files = (
         task(create_files_single_view)
         .validate()
         .set_task_instance_id("video_files")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(files=create_animation, **(params.get("video_files") or {}))
         .call()
     )
+
+    del create_animation
 
     animate_dashboard = (
         task(gather_dashboard)
         .validate()
         .set_task_instance_id("animate_dashboard")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -869,6 +909,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             details=workflow_details,
             widgets=[animated_map_widget],
@@ -878,6 +919,15 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             **(params.get("animate_dashboard") or {}),
         )
         .call()
+    )
+
+    del (
+        workflow_details,
+        time_range,
+        groupers,
+        animated_map_widget,
+        map_files,
+        video_files,
     )
 
     return animate_dashboard

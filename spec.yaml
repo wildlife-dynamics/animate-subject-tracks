@@ -48,11 +48,11 @@ metadata:
   preview: resources/preview.gif
 requirements:
   - name: ecoscope-platform
-    version: ">=2.40.0,<3.0.0"
+    version: ">=2.49.0,<3.0.0"
     channel: https://repo.prefix.dev/ecoscope-workflows/
 
   - name: ecoscope-workflows-ext-custom
-    version: "0.2.2.*"
+    version: "0.3.8"
     channel: https://repo.prefix.dev/ecoscope-workflows-custom/
 
   # The browser the video export captures frames with, locked and scanned like every other dependency
@@ -341,6 +341,7 @@ workflow:
       column: hex_color
       new_column: rgba_color
       df: ${{ workflow.drape_terrain.return }}
+      missing_hex: "#808080"
 
   - title: Animation
     type: task-group
