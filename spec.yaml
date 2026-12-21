@@ -52,7 +52,7 @@ requirements:
     channel: https://repo.prefix.dev/ecoscope-workflows/
 
   - name: ecoscope-workflows-ext-custom
-    version: "0.3.8"
+    version: "0.4.0"
     channel: https://repo.prefix.dev/ecoscope-workflows-custom/
 
   # The browser the video export captures frames with, locked and scanned like every other dependency
@@ -491,10 +491,6 @@ workflow:
           capture:
             gl: "auto"
             workers: "auto"
-            settle_ms: 30
-            settle_timeout_ms: 8000
-            head_ready_timeout_ms: 30000
-            map_timeout_ms: 60000
             resume: true
 
     # Map widgets
