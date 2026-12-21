@@ -52,7 +52,7 @@ requirements:
     channel: https://repo.prefix.dev/ecoscope-workflows/
 
   - name: ecoscope-workflows-ext-custom
-    version: "0.2.7.*"
+    version: "0.4.0"
     channel: https://repo.prefix.dev/ecoscope-workflows-custom/
 
   # The browser the video export captures frames with, locked and scanned like every other dependency
@@ -113,9 +113,15 @@ rjsf-overrides:
       How the camera moves while the tracks play. The interactive map follows this camera, and so does the video
       when Export video is on. Design one in the map's Camera panel, then paste its settings here and re-run.
     # The video camera comes only from the Camera panel's settings (pasted or the downloaded file) for now;
-    # the default is a fixed view of the whole scene.
-    Animation.properties.video_camera.properties.camera_settings.anyOf:
+    # the default is a fixed view of the whole scene. The task's schema lists every camera as a oneOf with a
+    # discriminator; replace both so the form offers only the settings camera. (Adding an anyOf alongside the
+    # oneOf leaves two competing branch lists, which form validators reject.)
+    Animation.properties.video_camera.properties.camera_settings.oneOf:
       - $ref: "#/$defs/CameraFromSettings"
+    Animation.properties.video_camera.properties.camera_settings.discriminator:
+      propertyName: type_
+      mapping:
+        settings: "#/$defs/CameraFromSettings"
     Animation.properties.video_camera.properties.camera_settings.default:
       type_: settings
       settings: '{"type_": "fixed"}'
@@ -131,6 +137,13 @@ rjsf-overrides:
     Map Zoom & Extent.properties.trips_view_state.properties.pitch.description: Tilt of the map in degrees. 0 looks straight down; higher values tilt the view towards the horizon for a 3D look at the terrain. The video cameras use this tilt too.
     Map Zoom & Extent.properties.trips_view_state.properties.pitch.default: 45
     Map Zoom & Extent.properties.trips_view_state.properties.bearing.description: Rotation of the map in degrees clockwise from north. 0 keeps north at the top, 90 puts east at the top, and negative values rotate counter-clockwise. The video cameras use this rotation too.
+    # This map has no charts, so the video's Chart overlay is pinned off and hidden.
+    Video Export.properties.create_animation.properties.overlays.default.chart: false
+  $defs:
+    VideoOverlays.properties.chart.default: false
+  uiSchema:
+    Video Export.create_animation.overlays.chart:
+      ui:widget: hidden
 
 task-instance-defaults:
   skipif:
@@ -478,10 +491,6 @@ workflow:
           capture:
             gl: "auto"
             workers: "auto"
-            settle_ms: 30
-            settle_timeout_ms: 8000
-            head_ready_timeout_ms: 30000
-            map_timeout_ms: 60000
             resume: true
 
     # Map widgets

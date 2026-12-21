@@ -790,15 +790,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
                 "x264_preset": "veryfast",
                 "device_scale_factor": 1,
             },
-            capture={
-                "gl": "auto",
-                "workers": "auto",
-                "settle_ms": 30,
-                "settle_timeout_ms": 8000,
-                "head_ready_timeout_ms": 30000,
-                "map_timeout_ms": 60000,
-                "resume": True,
-            },
+            capture={"gl": "auto", "workers": "auto", "resume": True},
             **(params.get("create_animation") or {}),
         )
         .call()

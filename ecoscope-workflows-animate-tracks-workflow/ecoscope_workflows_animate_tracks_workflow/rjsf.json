@@ -365,51 +365,18 @@
               },
               "description": "Camera designed in the interactive map's Camera panel: paste the copied settings, or give the path of the downloaded settings file, then re-run. The default is a fixed view of the whole scene.",
               "discriminator": {
+                "propertyName": "type_",
                 "mapping": {
-                  "chase": "#/$defs/FollowSubjectCamera",
-                  "cinematic": "#/$defs/CinematicCamera",
-                  "fixed": "#/$defs/FixedCamera",
-                  "fly_around": "#/$defs/FlyAroundCamera",
-                  "follow": "#/$defs/FollowActionCamera",
-                  "keyframes": "#/$defs/KeyframesCamera",
-                  "settings": "#/$defs/CameraFromSettings",
-                  "tour": "#/$defs/SubjectTourCamera"
-                },
-                "propertyName": "type_"
+                  "settings": "#/$defs/CameraFromSettings"
+                }
               },
               "ecoscope:advanced": true,
               "oneOf": [
                 {
-                  "$ref": "#/$defs/FixedCamera"
-                },
-                {
-                  "$ref": "#/$defs/FlyAroundCamera"
-                },
-                {
-                  "$ref": "#/$defs/FollowSubjectCamera"
-                },
-                {
-                  "$ref": "#/$defs/SubjectTourCamera"
-                },
-                {
-                  "$ref": "#/$defs/FollowActionCamera"
-                },
-                {
-                  "$ref": "#/$defs/CinematicCamera"
-                },
-                {
-                  "$ref": "#/$defs/KeyframesCamera"
-                },
-                {
                   "$ref": "#/$defs/CameraFromSettings"
                 }
               ],
-              "title": "Camera",
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/CameraFromSettings"
-                }
-              ]
+              "title": "Camera"
             }
           },
           "type": "object",
@@ -489,7 +456,8 @@
                 "north_arrow": true,
                 "scale_bar": true,
                 "title": true,
-                "labels": true
+                "labels": true,
+                "chart": false
               },
               "description": "What the video shows over the map: the date and time, legend, north arrow, scale bar, title and marker labels.",
               "ecoscope:advanced": true,
@@ -1673,6 +1641,12 @@
           "description": "Labels above the markers (e.g. subject names).",
           "title": "Labels",
           "type": "boolean"
+        },
+        "chart": {
+          "default": false,
+          "description": "The map's charts, if it has any, in their corners: a raster series' chart and any chart from create_timeline_chart (e.g. distance per day of subject tracks), whether or not they are open on the map.",
+          "title": "Chart",
+          "type": "boolean"
         }
       },
       "title": "VideoOverlays",
@@ -1739,7 +1713,12 @@
           "duration",
           "resolution",
           "overlays"
-        ]
+        ],
+        "overlays": {
+          "chart": {
+            "ui:widget": "hidden"
+          }
+        }
       }
     },
     "ui:order": [
