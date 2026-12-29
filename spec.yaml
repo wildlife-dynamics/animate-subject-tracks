@@ -45,6 +45,9 @@ metadata:
   readme: README.md
   keywords: [animation, movement, tracks, 3d, terrain, video, earthranger, wildlife]
   thumbnail: resources/thumbnail.png
+  preview_images:
+    - resources/preview-overview.png
+    - resources/preview-later.png
   preview: resources/preview.gif
 requirements:
   - name: ecoscope-platform
